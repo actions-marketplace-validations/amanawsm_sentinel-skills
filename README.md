@@ -157,18 +157,17 @@ flowchart LR
         direction TB
         E["✍️ Implement<br/>quota-saver routing"] --> F{"🧪 test-runner"}
         F -->|fail| E
+        F -->|pass| P(["✔ green"])
     end
 
     subgraph after ["3 · Before commit"]
         direction TB
-        G["🔍 code-reviewer"] --> H["📈 log_lesson.py"]
+        G["🔍 code-reviewer"] --> H["📈 log_lesson.py<br/>(read by every agent next time)"]
         H --> I["🔁 build_kg.py"]
         I --> J(["✅ Commit<br/>hook scans staged files"])
     end
 
-    D --> E
-    F -->|pass| G
-    H -. "shared memory<br/>for every agent" .-> B
+    before ==> during ==> after
 ```
 
 Lessons live in `~/.sentinel/lessons.md` (global) and `<project>/.agent/lessons.md`, outside the installed skills, so reinstalls never wipe them and Claude Code, Codex, Antigravity and OpenCode all read the same memory. Example:
