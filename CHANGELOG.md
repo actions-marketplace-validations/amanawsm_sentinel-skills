@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.3 (2026-12-17)
+
+### Fixed
+- `init_project.py --hook` could point the pre-commit hook at an outdated 1.x install, which fails on
+  `--staged`/`--fail-on`. It now skips installs whose scanner version differs, warns, and uses the current copy.
+- `security_scan.py --version` reported 2.0.0; it now matches the release, and `validate_skills.py` checks it.
+
 ## 2.0.2 (2026-12-17)
 
 ### Changed

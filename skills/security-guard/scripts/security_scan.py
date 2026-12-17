@@ -35,7 +35,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "2.0.0"
+VERSION = "2.0.3"
 
 IGNORE_DIRS = {
     ".git", ".hg", ".svn", "node_modules", "bower_components", ".expo", "dist",

@@ -67,6 +67,21 @@ class InitProjectTests(TempProject):
             self.assertIn("--staged", hook.read_text())
             self.assertTrue(os.access(hook, os.X_OK))
 
+    def test_outdated_install_is_skipped(self):
+        home = Path(os.environ["HOME"])
+        old = home / ".claude/skills/security-guard/scripts/security_scan.py"
+        old.parent.mkdir(parents=True)
+        old.write_text("# sentinel 1.x scanner without a VERSION\n")
+        err = io.StringIO()
+        from contextlib import redirect_stderr
+        with redirect_stderr(err):
+            found = init.find_skills_dir(None)
+        self.assertEqual(found, ROOT / "skills")
+        self.assertIn("outdated", err.getvalue())
+        current = (ROOT / "skills/security-guard/scripts/security_scan.py").read_text()
+        old.write_text(current)
+        self.assertEqual(init.find_skills_dir(None), home / ".claude/skills")
+
     def test_paths_are_written_with_tilde(self):
         home = Path(os.environ["HOME"])
         self.assertEqual(init.tilde(home / ".claude" / "skills"), "~/.claude/skills")

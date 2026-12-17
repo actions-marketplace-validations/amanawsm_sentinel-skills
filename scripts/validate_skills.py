@@ -71,6 +71,10 @@ def main() -> int:
     for name in folders:
         if f"skills/{name}/SKILL.md" not in readme:
             errors.append(f"README catalog has no row linking skills/{name}/SKILL.md")
+    scan_src = (ROOT / "skills/security-guard/scripts/security_scan.py").read_text(encoding="utf-8")
+    sv = re.search(r'^VERSION = "([^"]+)"', scan_src, re.M)
+    if not sv or sv.group(1) != data["version"]:
+        errors.append(f"security_scan.py VERSION {sv.group(1) if sv else 'missing'} != skills.json {data['version']}")
     ver = re.search(r"badge/version-([\d.]+)", readme)
     if ver and ver.group(1) != data["version"]:
         errors.append(f"README version badge {ver.group(1)} != skills.json {data['version']}")

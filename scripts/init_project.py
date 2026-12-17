@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import functools
 import os
+import re
 import stat
 import subprocess
 import sys
@@ -72,13 +73,29 @@ def tilde(p: Path) -> str:
     return "~" + s[len(home):] if s == home or s.startswith(home + os.sep) else s
 
 
+def scanner_version(skills: Path) -> str | None:
+    """VERSION of the security scanner in a skills folder (None for 1.x copies, which had none)."""
+    scan = skills / "security-guard/scripts/security_scan.py"
+    try:
+        m = re.search(r'^VERSION = "([^"]+)"', scan.read_text(encoding="utf-8"), re.M)
+    except OSError:
+        return None
+    return m.group(1) if m else None
+
+
 def find_skills_dir(explicit: str | None) -> Path:
     if explicit:
         return Path(explicit).expanduser().resolve()
+    current = scanner_version(REPO_DIR / "skills")
     for c in CANDIDATE_DIRS:
         d = Path(c).expanduser()
-        if (d / "security-guard/scripts/security_scan.py").exists():
+        if not (d / "security-guard/scripts/security_scan.py").exists():
+            continue
+        found = scanner_version(d)
+        if current is None or found == current:
             return d
+        print(f"warning: outdated sentinel-skills in {d} ({found or '1.x'}, current {current}); "
+              f"run ./install.sh update. Using {REPO_DIR / 'skills'} for now.", file=sys.stderr)
     return REPO_DIR / "skills"
 
 
