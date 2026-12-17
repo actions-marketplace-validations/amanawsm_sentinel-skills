@@ -198,12 +198,12 @@ jobs:
   scan:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: amanawsm/sentinel-skills@v2
         with:
           fail-on: high          # critical | high | medium | low | none
           audit: "false"         # dependency audits
-      - uses: github/codeql-action/upload-sarif@v3
+      - uses: github/codeql-action/upload-sarif@v4
         if: always()
         with:
           sarif_file: sentinel.sarif
