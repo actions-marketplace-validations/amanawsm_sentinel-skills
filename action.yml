@@ -1,0 +1,49 @@
+name: "Sentinel Security Scan"
+description: "Zero-dependency multi-language SAST + secret scan (Python, JS/TS, Java/Kotlin, C#, Go, Rust, PHP, Ruby, Swift, Docker, Terraform, GitHub Actions) with SARIF output."
+author: "amanawsm"
+branding:
+  icon: "shield"
+  color: "blue"
+inputs:
+  path:
+    description: "Project folder to scan"
+    default: "."
+  fail-on:
+    description: "Fail the step at this severity or above: critical, high, medium, low, none"
+    default: "high"
+  sarif-file:
+    description: "Where to write the SARIF report (upload it with github/codeql-action/upload-sarif)"
+    default: "sentinel.sarif"
+  audit:
+    description: "Also run dependency audits (true/false)"
+    default: "false"
+  licenses:
+    description: "Also check dependency licences (true/false)"
+    default: "false"
+  changed-only:
+    description: "Scan only files changed vs HEAD (true/false)"
+    default: "false"
+outputs:
+  sarif-file:
+    description: "Path of the SARIF report"
+    value: ${{ inputs.sarif-file }}
+runs:
+  using: "composite"
+  steps:
+    - name: Sentinel security scan
+      shell: bash
+      env:
+        SCAN: ${{ github.action_path }}/skills/security-guard/scripts/security_scan.py
+        SCAN_PATH: ${{ inputs.path }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        SARIF: ${{ inputs.sarif-file }}
+        AUDIT: ${{ inputs.audit }}
+        LICENSES: ${{ inputs.licenses }}
+        CHANGED: ${{ inputs.changed-only }}
+      run: |
+        args=(--path "$SCAN_PATH")
+        [ "$AUDIT" = "true" ] && args+=(--audit)
+        [ "$LICENSES" = "true" ] && args+=(--licenses)
+        [ "$CHANGED" = "true" ] && args+=(--changed)
+        python3 "$SCAN" "${args[@]}" --format sarif --output "$SARIF" --fail-on none
+        python3 "$SCAN" "${args[@]}" --fail-on "$FAIL_ON" --no-color

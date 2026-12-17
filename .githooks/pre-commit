@@ -1,0 +1,7 @@
+#!/bin/bash
+# Repo hook: Sentinel scan on staged files + block personal data. Enable with:
+#   git config core.hooksPath .githooks
+set -e
+top="$(git rev-parse --show-toplevel)"
+python3 "$top/skills/security-guard/scripts/security_scan.py" --path "$top" --staged --fail-on high --no-color
+bash "$top/.githooks/personal-data-scan.sh"

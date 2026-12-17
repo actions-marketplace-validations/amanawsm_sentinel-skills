@@ -1,4 +1,4 @@
-name: Sentinel Skills CI
+name: CI
 
 on:
   push:
@@ -6,27 +6,48 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
-  validate:
+  test:
+    name: Tests (Python ${{ matrix.python }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-      - name: Run Security Guard Self-Scan
-        run: python3 skills/security-guard/scripts/security_scan.py --path .
-      - name: Validate Knowledge Graph Generator
-        run: python3 skills/knowledge-graph/scripts/build_kg.py .
-      - name: Validate skills.json & SKILL.md frontmatter
-        run: |
-          python3 -c "
-          import json, pathlib
-          data = json.loads(pathlib.Path('skills.json').read_text())
-          for s in data['skills']:
-              p = pathlib.Path(s['path'])
-              assert p.exists(), f'Missing {p}'
-              txt = p.read_text()
-              assert txt.startswith('---') and 'name:' in txt and 'description:' in txt, f'Invalid frontmatter in {p}'
-          print(f'Validated {len(data[\"skills\"])} skills cleanly.')
-          "
+          python-version: ${{ matrix.python }}
+      - name: Unit tests
+        run: python -m unittest discover -s tests -t tests -v
+      - name: Skills, skills.json and README are consistent
+        run: python scripts/validate_skills.py
+      - name: Shell scripts parse
+        run: bash -n install.sh && bash -n .githooks/pre-commit && bash -n .githooks/personal-data-scan.sh
+
+  security:
+    name: Sentinel self-scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan this repo with its own action
+        uses: ./
+        with:
+          fail-on: high
+          sarif-file: sentinel.sarif
+      - name: Upload SARIF to code scanning
+        if: always() && github.event_name == 'push'
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: sentinel.sarif
+          category: sentinel
+      - name: Knowledge Graph builds
+        run: python3 skills/knowledge-graph/scripts/build_kg.py . && head -20 .agent/KNOWLEDGE_GRAPH.md

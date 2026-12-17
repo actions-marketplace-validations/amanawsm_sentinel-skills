@@ -1,0 +1,7 @@
+- id: sentinel-security-scan
+  name: Sentinel security scan
+  description: Blocks commits with CRITICAL/HIGH secrets, injection, XSS, TLS and IaC findings.
+  entry: skills/security-guard/scripts/security_scan.py --path . --fail-on high
+  language: script
+  pass_filenames: true
+  types: [text]
