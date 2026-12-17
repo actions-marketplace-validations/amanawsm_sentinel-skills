@@ -145,20 +145,28 @@ Useful flags: `--staged` / `--changed` (only what you're committing), `--format 
 ## 🔄 How it works
 
 ```mermaid
-flowchart LR
-    A([New task]) --> B[🧠 Read KNOWLEDGE_GRAPH.md<br/>+ top lessons]
-    B --> C[🏛️ plan-council<br/>3 critic lenses]
-    C --> D[🛡️ security-guard<br/>scan + blast radius]
-    D --> E[✍️ Implement<br/>quota-saver routing]
-    E --> F[🧪 test-runner]
-    F -->|fail| E
-    F -->|pass| G[🔍 code-reviewer<br/>scan --changed]
-    G --> H{New mistake<br/>or fix?}
-    H -->|yes| I[📈 log_lesson.py<br/>dedupe + reinforce]
-    H -->|no| J[🔁 build_kg.py]
-    I --> J
-    J --> K([Commit<br/>pre-commit hook scans staged files])
-    I -.->|shared by every agent| B
+flowchart TD
+    A([🎯 New task]) --> B
+
+    subgraph before ["Before coding"]
+        B["🧠 Read KNOWLEDGE_GRAPH.md + top lessons"] --> C["🏛️ plan-council: 3 critic lenses"]
+        C --> D["🛡️ security-guard: scan + blast radius"]
+    end
+
+    subgraph during ["While coding"]
+        E["✍️ Implement (quota-saver routing)"] --> F{"🧪 test-runner"}
+        F -->|fail| E
+    end
+
+    subgraph after ["Before commit"]
+        G["🔍 code-reviewer: scan --changed"] --> H["📈 log_lesson.py: dedupe + reinforce"]
+        H --> I["🔁 build_kg.py: refresh the map"]
+    end
+
+    D --> E
+    F -->|pass| G
+    I --> J([✅ Commit: hook scans staged files])
+    H -. "shared memory for every agent" .-> B
 ```
 
 Lessons live in `~/.sentinel/lessons.md` (global) and `<project>/.agent/lessons.md`, outside the installed skills, so reinstalls never wipe them and Claude Code, Codex, Antigravity and OpenCode all read the same memory. Example:
