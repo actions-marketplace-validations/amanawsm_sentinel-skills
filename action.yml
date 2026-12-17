@@ -1,4 +1,4 @@
-name: "Sentinel Security Scan"
+name: "Sentinel Skills Security Scan"
 description: "Zero-dependency multi-language SAST + secret scan (Python, JS/TS, Java/Kotlin, C#, Go, Rust, PHP, Ruby, Swift, Docker, Terraform, GitHub Actions) with SARIF output."
 author: "amanawsm"
 branding:

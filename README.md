@@ -13,7 +13,7 @@
 [![Dependencies](https://img.shields.io/badge/Dependencies-0%20(Python%203.9%2B%20stdlib)-16A34A.svg)](#-quick-install)
 [![SARIF](https://img.shields.io/badge/Output-SARIF%20%7C%20JSON-0EA5E9.svg)](#-ci-github-action-and-pre-commit)
 [![Works with](https://img.shields.io/badge/Works%20with-Claude%20Code%20%7C%20Antigravity%20%7C%20Codex%20%7C%20OpenCode%20%7C%20Cursor-7C3AED.svg)](#-cross-agent-setup)
-[![Version](https://img.shields.io/badge/version-2.0.0-64748B.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.0.1-64748B.svg)](CHANGELOG.md)
 
 [Quick install](#-quick-install) · [Skill catalog](#-skill-catalog) · [Security scanner](#-the-security-scanner) · [How it works](#-how-it-works) · [CI](#-ci-github-action-and-pre-commit) · [Cross-agent setup](#-cross-agent-setup)
 
@@ -214,7 +214,7 @@ jobs:
 ```yaml
 repos:
   - repo: https://github.com/amanawsm/sentinel-skills
-    rev: v2.0.0
+    rev: v2.0.1
     hooks:
       - id: sentinel-security-scan
 ```

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1 (2026-12-17)
+
+### Changed
+- The Action is listed as **Sentinel Skills Security Scan** (unique name for GitHub Marketplace).
+- CI uses `github/codeql-action/upload-sarif@v4` (v3 is deprecated), `actions/checkout@v7` and `actions/setup-python@v7`.
+
 ## 2.0.0 (2026-12-17)
 
 ### Fixed
