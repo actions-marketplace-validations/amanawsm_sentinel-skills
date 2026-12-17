@@ -1,47 +1,73 @@
 {
   "name": "sentinel-skills",
-  "version": "1.1.0",
+  "version": "2.0.0",
+  "description": "Security-first, self-improving AI agent skills for Antigravity, Claude Code, Codex and OpenCode.",
   "repository": "https://github.com/amanawsm/sentinel-skills",
+  "license": "MIT",
+  "requires": "python3 >= 3.9 (stdlib only)",
   "skills": [
     {
       "name": "security-guard",
       "path": "skills/security-guard/SKILL.md",
-      "tags": ["security", "sast", "secrets", "python", "java", "dotnet", "react", "typescript", "go", "node"]
+      "description": "Pre-change and pre-commit SAST + secret scan for 12 languages, Docker, Terraform and GitHub Actions, with SARIF/JSON output, dependency audits, licence checks and blast radius.",
+      "scripts": ["skills/security-guard/scripts/security_scan.py"],
+      "tags": ["security", "sast", "secrets", "sarif", "python", "javascript", "typescript", "java", "kotlin", "dotnet", "go", "rust", "php", "ruby", "swift", "docker", "terraform", "github-actions"]
     },
     {
       "name": "knowledge-graph",
       "path": "skills/knowledge-graph/SKILL.md",
-      "tags": ["navigation", "ast", "code-index", "dependencies"]
+      "description": "Builds .agent/KNOWLEDGE_GRAPH.md: file roles, symbols with line numbers, imports and imported_by for 10 languages.",
+      "scripts": ["skills/knowledge-graph/scripts/build_kg.py"],
+      "tags": ["navigation", "code-index", "dependencies", "blast-radius"]
     },
     {
       "name": "self-improve",
       "path": "skills/self-improve/SKILL.md",
+      "description": "Shared lesson memory for every agent: log, dedupe, reinforce, search and prune root-cause fixes.",
+      "scripts": ["skills/self-improve/scripts/log_lesson.py"],
       "tags": ["memory", "lessons", "continuous-learning"]
+    },
+    {
+      "name": "test-runner",
+      "path": "skills/test-runner/SKILL.md",
+      "description": "Detects and runs tests for 13 ecosystems and prints a short pass/fail summary with the failing lines.",
+      "scripts": ["skills/test-runner/scripts/run_tests.py"],
+      "tags": ["testing", "verification", "tokens"]
     },
     {
       "name": "code-reviewer",
       "path": "skills/code-reviewer/SKILL.md",
+      "description": "Reviews a diff with the security scan, blast radius, past lessons and tests, optionally on a cheaper subagent.",
+      "scripts": [],
       "tags": ["review", "diff", "verification", "subagent"]
     },
     {
       "name": "plan-council",
       "path": "skills/plan-council/SKILL.md",
+      "description": "Three critic lenses (architecture, edge cases, security/performance) review a plan before coding.",
+      "scripts": [],
       "tags": ["planning", "architecture", "security", "trade-offs"]
     },
     {
       "name": "quota-saver",
       "path": "skills/quota-saver/SKILL.md",
-      "tags": ["tokens", "flash", "compact", "optimization"]
+      "description": "Routes simple work to cheaper models, slices reads and compacts context in any agent.",
+      "scripts": [],
+      "tags": ["tokens", "cost", "subagents", "optimization"]
     },
     {
       "name": "animated-web",
       "path": "skills/animated-web/SKILL.md",
-      "tags": ["web", "animation", "css", "seo", "promo"]
+      "description": "60fps, accessible, SEO-ready animated landing pages and promo sites.",
+      "scripts": [],
+      "tags": ["web", "animation", "css", "accessibility", "seo"]
     },
     {
       "name": "github-security",
       "path": "skills/github-security/SKILL.md",
-      "tags": ["security", "secrets", "gitignore", "releases"]
+      "description": "Secret hygiene, pre-commit hooks, workflow hardening, repo settings and signed releases.",
+      "scripts": [],
+      "tags": ["security", "secrets", "github-actions", "releases"]
     }
   ]
 }

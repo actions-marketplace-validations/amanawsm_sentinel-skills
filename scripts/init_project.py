@@ -1,59 +1,169 @@
 #!/usr/bin/env python3
 """
-Centralized Project Bootstrapper for Sentinel Skills.
-Connects any new or existing repository to:
-  1. Project Knowledge Graph (.agent/KNOWLEDGE_GRAPH.md + knowledge-graph.json)
-  2. Project + Global Lessons (.agent/lessons.md + ~/.gemini/config/skills/self-improve/references/lessons.md)
-  3. Universal AGENTS.md (Antigravity, Claude, ChatGPT, Codex, OpenCode, Cursor)
-  4. Initial Pre-Change Security Baseline (security_scan.py)
+Connect a project to Sentinel Skills in one command.
+
+  1. Builds the Project Knowledge Graph (.agent/KNOWLEDGE_GRAPH.md + knowledge-graph.json)
+  2. Creates .agent/lessons.md (project lessons; global ones live in ~/.sentinel/lessons.md)
+  3. Writes or refreshes a Sentinel section in AGENTS.md (read by Codex, OpenCode,
+     Cursor, Antigravity and others) and, if missing, a CLAUDE.md that imports it
+  4. Optionally installs a git pre-commit hook that runs the security scan on staged files
+  5. Runs a baseline security scan (report only)
+
+Usage: init_project.py [project] [--hook] [--skills-dir DIR] [--no-claude-md] [--no-scan]
 """
+from __future__ import annotations
+
+import argparse
+import functools
+import os
+import stat
 import subprocess
 import sys
 from pathlib import Path
 
-ROOT_DIR = Path(__file__).resolve().parent.parent
-BUILD_KG = ROOT_DIR / "skills" / "knowledge-graph" / "scripts" / "build_kg.py"
-SEC_SCAN = ROOT_DIR / "skills" / "security-guard" / "scripts" / "security_scan.py"
+print = functools.partial(print, flush=True)  # keep our lines in order with the subprocesses' output
 
-AGENTS_TEMPLATE = """# {name} — Agent Instructions (Universal)
+REPO_DIR = Path(__file__).resolve().parent.parent
+BEGIN = "<!-- sentinel-skills:begin -->"
+END = "<!-- sentinel-skills:end -->"
+HOOK_MARK = "# sentinel-skills pre-commit hook"
 
-Works across Antigravity, Claude, ChatGPT, Codex, Cursor, OpenCode, and OpenRouter agents.
+CANDIDATE_DIRS = [
+    "~/.claude/skills",
+    "~/.gemini/config/skills",
+    "~/.agents/skills",
+    "~/.codex/skills",
+    "~/.config/opencode/skills",
+]
 
-1. **Read the Knowledge Graph first**: Open `.agent/KNOWLEDGE_GRAPH.md` (or `.agent/knowledge-graph.json`) to jump straight to exact files, symbols, and line numbers.
-2. **Read centralized + local lessons first**: Open `~/.gemini/config/skills/self-improve/references/lessons.md` and `.agent/lessons.md` before editing so past mistakes are never repeated.
-3. **Run security gate before editing/committing**:
-   `python3 ~/.gemini/config/skills/security-guard/scripts/security_scan.py --path .`
-4. **Grow the centralized knowledge base**: When you fix a new bug or build issue, log it with:
-   `python3 ~/.gemini/config/skills/self-improve/scripts/log_lesson.py --scope both --project . --category <Cat> --title "<Title>" --rule "<Fix>"`
-   and refresh `.agent/KNOWLEDGE_GRAPH.md` with:
-   `python3 ~/.gemini/config/skills/knowledge-graph/scripts/build_kg.py .`
+SECTION = """{begin}
+## Sentinel Skills workflow
+
+Works with Antigravity, Claude Code, Codex, OpenCode, Cursor and any agent that reads this file.
+Scripts live in `{skills}` (the folder where sentinel-skills is installed).
+
+1. **Start with the map.** Read `.agent/KNOWLEDGE_GRAPH.md` and jump straight to the file and line you need.
+   Check `imported_by` in `.agent/knowledge-graph.json` before changing a shared file's API.
+2. **Read past lessons first.** `python3 {skills}/self-improve/scripts/log_lesson.py --list --top 20 --project .`
+   (global `~/.sentinel/lessons.md` + project `.agent/lessons.md`). Don't repeat a known mistake.
+3. **Security gate before editing sensitive code and before every commit:**
+   `python3 {skills}/security-guard/scripts/security_scan.py --path . --changed`
+   Fix every CRITICAL/HIGH finding before committing.
+4. **Run the tests the cheap way:** `python3 {skills}/test-runner/scripts/run_tests.py .`
+   (full log in `.agent/last-test-run.log`; grep it instead of rereading output).
+5. **Learn.** After fixing a bug, build error or a user correction, log it:
+   `python3 {skills}/self-improve/scripts/log_lesson.py --scope both --project . --category <Cat> --title "<Title>" --rule "<Root cause and fix>"`
+6. **Refresh the map** after adding, moving or renaming files:
+   `python3 {skills}/knowledge-graph/scripts/build_kg.py .`
+{end}
+"""
+
+HOOK = """#!/bin/sh
+{mark}
+# Blocks commits with CRITICAL/HIGH security findings in staged files.
+# Bypass once (after review) with: git commit --no-verify
+python3 "{scan}" --path "$(git rev-parse --show-toplevel)" --staged --fail-on high
 """
 
 
-def main():
-    project = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
+def tilde(p: Path) -> str:
+    home = str(Path.home())
+    s = str(p)
+    return "~" + s[len(home):] if s == home or s.startswith(home + os.sep) else s
+
+
+def find_skills_dir(explicit: str | None) -> Path:
+    if explicit:
+        return Path(explicit).expanduser().resolve()
+    for c in CANDIDATE_DIRS:
+        d = Path(c).expanduser()
+        if (d / "security-guard/scripts/security_scan.py").exists():
+            return d
+    return REPO_DIR / "skills"
+
+
+def upsert_section(path: Path, section: str, title: str) -> str:
+    if not path.exists():
+        path.write_text(f"# {title}: Agent Instructions\n\n{section}", encoding="utf-8")
+        return "created"
+    text = path.read_text(encoding="utf-8")
+    if BEGIN in text and END in text:
+        start, stop = text.index(BEGIN), text.index(END) + len(END)
+        new = text[:start] + section.rstrip("\n") + text[stop:]
+        if new == text:
+            return "unchanged"
+        path.write_text(new, encoding="utf-8")
+        return "refreshed"
+    path.write_text(text.rstrip("\n") + "\n\n" + section, encoding="utf-8")
+    return "appended"
+
+
+def install_hook(project: Path, scan: Path) -> str:
+    res = subprocess.run(["git", "rev-parse", "--git-path", "hooks"], cwd=project, capture_output=True, text=True)
+    if res.returncode != 0:
+        return "skipped (not a git repository)"
+    hooks = (project / res.stdout.strip()).resolve()
+    hooks.mkdir(parents=True, exist_ok=True)
+    hook = hooks / "pre-commit"
+    if hook.exists() and HOOK_MARK not in hook.read_text(encoding="utf-8", errors="ignore"):
+        return f"skipped ({hook} already exists; add the scan line to it yourself)"
+    hook.write_text(HOOK.format(mark=HOOK_MARK, scan=scan), encoding="utf-8")
+    hook.chmod(hook.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    return f"installed {hook}"
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="Connect a project to Sentinel Skills.")
+    ap.add_argument("project", nargs="?", default=".")
+    ap.add_argument("--skills-dir", help="Where the skills are installed (default: auto-detect)")
+    ap.add_argument("--hook", action="store_true", help="Install a git pre-commit security hook")
+    ap.add_argument("--no-agents-md", action="store_true", help="Don't touch AGENTS.md")
+    ap.add_argument("--no-claude-md", action="store_true", help="Don't create CLAUDE.md")
+    ap.add_argument("--no-scan", action="store_true", help="Skip the baseline security scan")
+    args = ap.parse_args(argv)
+
+    project = Path(args.project).expanduser().resolve()
+    if not project.is_dir():
+        ap.error(f"{project} is not a directory")
+    skills = find_skills_dir(args.skills_dir)
+    build_kg = skills / "knowledge-graph/scripts/build_kg.py"
+    scan = skills / "security-guard/scripts/security_scan.py"
+    if not build_kg.exists() or not scan.exists():
+        ap.error(f"sentinel scripts not found under {skills}; run ./install.sh first or pass --skills-dir")
+    print(f"Using skills from {tilde(skills)}")
+
     agent_dir = project / ".agent"
     agent_dir.mkdir(parents=True, exist_ok=True)
+    subprocess.run([sys.executable, str(build_kg), str(project)], check=True)  # prints its own summary
 
-    # 1. Generate Knowledge Graph
-    subprocess.run([sys.executable, str(BUILD_KG), str(project)], check=True)
+    lessons = agent_dir / "lessons.md"
+    if not lessons.exists():
+        lessons.write_text(f"# {project.name} Learned Lessons\n", encoding="utf-8")
+        print(f"Created {lessons.relative_to(project)}")
 
-    # 2. Initialize project lessons.md if missing
-    lessons_file = agent_dir / "lessons.md"
-    if not lessons_file.exists():
-        lessons_file.write_text(f"# {project.name} Learned Lessons\n\n", encoding="utf-8")
-        print(f"Initialized {lessons_file}")
+    if not args.no_agents_md:
+        section = SECTION.format(begin=BEGIN, end=END, skills=tilde(skills))
+        state = upsert_section(project / "AGENTS.md", section, project.name)
+        print(f"AGENTS.md: {state}")
+        claude = project / "CLAUDE.md"
+        if not args.no_claude_md:
+            if not claude.exists():
+                claude.write_text("@AGENTS.md\n", encoding="utf-8")
+                print("CLAUDE.md: created (imports AGENTS.md for Claude Code)")
+            elif "@AGENTS.md" not in claude.read_text(encoding="utf-8", errors="ignore"):
+                print("CLAUDE.md exists: add a line `@AGENTS.md` so Claude Code reads the Sentinel workflow")
 
-    # 3. Write universal AGENTS.md if missing
-    agents_file = project / "AGENTS.md"
-    if not agents_file.exists():
-        agents_file.write_text(AGENTS_TEMPLATE.format(name=project.name), encoding="utf-8")
-        print(f"Created {agents_file}")
+    if args.hook:
+        print(f"pre-commit hook: {install_hook(project, scan)}")
 
-    # 4. Run security baseline (non-fatal during bootstrap)
-    res = subprocess.run([sys.executable, str(SEC_SCAN), "--path", str(project)], check=False)
-    print(f"Bootstrap complete for {project.name} (security scan exit={res.returncode}).")
+    if not args.no_scan:
+        print()
+        res = subprocess.run([sys.executable, str(scan), "--path", str(project), "--fail-on", "none", "--max-print", "15"])
+        if res.returncode not in (0, 1):
+            print(f"(security scan exited {res.returncode})")
+    print(f"\nDone: {project.name} is connected to Sentinel Skills.")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
