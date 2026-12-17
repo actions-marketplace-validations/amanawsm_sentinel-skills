@@ -29,7 +29,7 @@
 - `install.sh`: `update`, `uninstall`, `status`, `list`, `--link`, per-project targets for Claude and Codex,
   Codex's current `~/.agents/skills` location.
 - `init_project.py`: idempotent AGENTS.md section, `CLAUDE.md` import, `--hook` pre-commit install.
-- 45 tests, CI on Python 3.9/3.12/3.13, `validate_skills.py`.
+- 45 tests, CI on Python 3.10/3.12/3.13 (3.9 tested locally), `validate_skills.py`.
 
 ## 1.1.0
 - Multi-language security scanner, Knowledge Graph, lessons, 8 skills.
