@@ -1,28 +1,40 @@
 ---
 name: plan-council
 description: >-
-  Run a structured multi-perspective plan review before writing code. Evaluates
-  architecture, edge cases, security, performance, and UX trade-offs—using parallel
-  subagents in Antigravity or structured critic roles in Claude, ChatGPT, or OpenCode.
+  Stress-test a plan before writing code. Use before a new feature, a refactor
+  touching several modules, a schema or API change, or whenever the user asks
+  to "plan", "design" or "think through" something. Reviews the plan through
+  three critic lenses (architecture and simplicity, edge cases and reliability,
+  security and performance), in parallel subagents when the agent has them.
 ---
 
-# Plan Council (Multi-Perspective Plan Discussion)
+# Plan Council
 
-Use this skill before major features, refactors, or architectural changes so flaws are caught *before* coding.
+## 1. Write the plan (4–6 bullets)
 
-## 1. Present the Proposed Plan
-Summarize in 4–6 bullet points:
-- Goal & user-visible behavior
-- Files/modules to create or modify (using `.agent/KNOWLEDGE_GRAPH.md`)
-- Data/schema changes and migrations
+- Goal and the behaviour the user will see.
+- Files and modules to create or change (take them from `.agent/KNOWLEDGE_GRAPH.md`),
+  and the callers in their blast radius (`imported_by`).
+- Data, schema or API changes, and how existing data migrates.
+- How it will be tested.
 
-## 2. Run 3 Critic Lenses (Parallel Subagents or Self-Review)
-If subagents are available (e.g., Antigravity `invoke_subagent` with `Model: "flash"`), run these in parallel; otherwise evaluate each lens sequentially:
-1. **Architect & Simplicity Lens**: Are we duplicating logic or over-engineering? Can we reuse existing helpers?
-2. **Edge-Case & Reliability Lens**: What happens offline, on cold start, with empty/null data, or on permission denial?
-3. **Security & Performance Lens**: Are secrets/tokens protected? Are there N+1 queries, memory leaks, or heavy main-thread work?
+Also read the top lessons (`self-improve`) so known traps shape the plan.
 
-## 3. Synthesize & Align
-- List any concrete risks found and how the plan mitigates them.
-- Highlight key trade-offs or open questions for the user to approve before implementation begins.
-- After execution, log any newly discovered pitfall via `self-improve`.
+## 2. Run three critic lenses
+
+Run them in parallel when subagents exist (Claude Code subagents, Antigravity
+`invoke_subagent` with `Model: "flash"`, Codex/OpenCode sub-tasks); otherwise answer each
+in turn. Each lens returns concrete risks, not general advice.
+
+1. **Architect & simplicity**: Is there existing code to reuse? Is anything speculative
+   or over-built? Is there a smaller change that solves the same problem?
+2. **Edge cases & reliability**: Empty/null data, offline, slow network, cold start,
+   permission denied, concurrent edits, partial failure, rollback.
+3. **Security & performance**: New input boundaries, authz, secrets, injection, data
+   exposure; N+1 queries, unbounded loops or payloads, main-thread work, memory.
+
+## 3. Decide
+
+- List each risk with its mitigation, folded back into the plan.
+- Ask the user only about real trade-offs (cost, scope, UX); decide the rest yourself.
+- After the work ships, log any surprise as a lesson with `self-improve`.

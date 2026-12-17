@@ -1,35 +1,42 @@
 ---
 name: quota-saver
 description: >-
-  Conserve Antigravity quota and keep long threads fast by routing simple lookups
-  and edits to lighter models (flash / flash_lite subagents), reading code economically,
-  and prompting /compact when context grows large. Activate when the user asks to save
-  quota, use lighter models, speed up long threads, or work within rate limits.
+  Spend fewer tokens and less quota on long or repetitive work. Use when the user
+  mentions rate limits, quota, cost or slowness, in very long threads, and for
+  bulk mechanical work (searching, summarizing logs, small edits). Routes simple
+  jobs to cheaper models, reads code in small slices, batches tool calls and
+  compacts context. Works in Claude Code, Antigravity, Codex and OpenCode.
 ---
 
-# Quota Saver & Lighter-Model Routing
+# Quota Saver
 
-Use this workflow to minimize main-model token/quota usage and keep long conversations fast.
+## 1. Send simple work to a cheaper model
 
-## 1. Route Simple Work to Lighter Subagent Models
+| Work | Where |
+| :--- | :--- |
+| Search files, list symbols, summarize a long log or diff | Cheapest model / subagent |
+| Small single-file edit, docs, formatting, running checks and reporting only failures | Light model / subagent |
+| Architecture, multi-file refactors, security decisions, final review | Main model |
 
-Even when the main chat model is fixed to a frontier model (e.g., Gemini 4 Hydrogen), `invoke_subagent` supports lighter models via its `Model` parameter:
+How, per agent:
 
-- **`Model: "flash_lite"`**: Use for trivial, mechanical, or high-volume tasks:
-  - Searching files, listing directories, or extracting specific symbol names/line numbers.
-  - Summarizing long command/build logs before bringing results into the main thread.
-- **`Model: "flash"`**: Use for simple, well-scoped tasks:
-  - Small single-file edits, formatting, doc updates, or targeted codebase Q&A.
-  - Running checks (`typecheck`, `lint`, `test`) and returning only failing lines.
-- **Main model (`inherit`)**: Reserve for architecture decisions, multi-file refactors, and final verification.
+- **Claude Code**: a subagent with `model: haiku` (or `sonnet`) for the cheap rows.
+- **Antigravity**: `invoke_subagent` with `Model: "flash_lite"` or `"flash"`.
+- **Codex / OpenCode**: a sub-task or second session on a `mini` / small model.
+- **No subagents**: do the cheap rows yourself but keep their output short (step 2).
 
-## 2. Keep Context Small on Long Threads
+Give the subagent the exact files and the answer format you want back, so its reply is short.
 
-1. **Locate before reading**: Always run `grep` / `rg -n` first; never read entire large files when only one function is needed.
-2. **Slice reads**: Pass `StartLine` and `EndLine` (<= 150 lines) to `read_file`. Never re-read unchanged lines.
-3. **Batch tool calls**: Combine independent reads/searches into a single turn to avoid extra round-trips.
-4. **Recommend `/compact`**: When a conversation has many turns or large build outputs, suggest the user run `/compact` to summarize history and free context.
+## 2. Keep context small
 
-## 3. Optional Free Gemini API Key Fallback
+1. **Map before reading**: `.agent/KNOWLEDGE_GRAPH.md` (from `knowledge-graph`) gives file + line.
+2. **Search, then slice**: `grep -n` / `rg -n` first; read 50–150 lines around the hit, never whole large files, never the same lines twice.
+3. **Short command output**: pipe through `tail`, `head` or `grep`; use
+   `test-runner` (it prints only failures and keeps the full log on disk).
+4. **Batch**: send independent reads and searches in one turn.
+5. **Compact**: in long threads, suggest `/compact` (Claude Code, Antigravity) or a fresh
+   session with a short hand-over note.
 
-If Antigravity quota is exhausted and the user has a free Google AI Studio `GEMINI_API_KEY`, use the installed `gemini-api-cli` skill (`gemini-api` CLI) for standalone text, media, or research tasks outside the main model quota.
+## 3. Don't pay twice for the same lesson
+
+Read `self-improve` lessons before starting; a known fix costs zero tokens to rediscover.

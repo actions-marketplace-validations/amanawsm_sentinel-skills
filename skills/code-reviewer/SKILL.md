@@ -1,36 +1,47 @@
 ---
 name: code-reviewer
 description: >-
-  Review code changes using the Project Knowledge Graph and learned lessons.
-  Checks blast radius (imported_by), catches regressions against past mistakes,
-  runs typecheck/lint/tests, and delegates diff inspection to a lighter flash
-  subagent when available. Works in Antigravity, Claude, ChatGPT, and terminals.
+  Review a diff or branch before commit or merge. Use when the user asks to
+  "review", "check my changes" or "is this ready to commit", and after finishing
+  a multi-file change. Combines the security scan, Knowledge Graph blast radius,
+  past lessons and the project's tests into one verdict, and can hand the
+  checklist to a cheaper subagent.
 ---
 
-# Code Reviewer & Verifier
+# Code Reviewer
 
-## 1. Gather Diff & Impact Scope
-1. Run `git diff --stat` and `git diff` on changed files.
-2. Run the `security-guard` pre-commit scan (`security_scan.py --path "<project_root>" --audit`) to catch secrets, vulnerabilities, and affected callers.
-3. Check `<workspace>/.agent/knowledge-graph.json` for `imported_by` on every modified module to verify all callers still match updated signatures and return types.
-4. Read `<workspace>/.agent/lessons.md` and `~/.gemini/config/skills/self-improve/references/lessons.md` to ensure no known pitfall is reintroduced.
+`$SKILLS` = the folder these skills are installed in.
 
-## 2. Review Checklist (Any Model or Subagent)
-If running inside Antigravity, you may delegate the checklist to `invoke_subagent` with `TypeName: "research"`, `Model: "flash"`, `Role: "Diff Reviewer"`:
-- **Correctness & Edge Cases**: Null/empty inputs, async error handling, cleanup on unmount/delete.
-- **React / Expo Rules**: No synchronous `setState` inside `useEffect`, Reanimated shared values use `.set(...)`, state declared before hooks that reference it.
-- **Security & Privacy**: No hardcoded secrets, tokens stored in `expo-secure-store`, Scoped Storage (`MediaStore`) for Android gallery writes.
-- **Duplication**: Shared helpers extracted instead of copy-pasted blocks.
+## 1. Collect the change and its impact
 
-## 3. Verify & Learn
-1. Run the project's check suite (e.g. `npm run check` or `tsc --noEmit && npm test`).
-2. If the review uncovered a new recurring bug or build issue, log it immediately with:
-   ```bash
-   python3 ~/.gemini/config/skills/self-improve/scripts/log_lesson.py \
-     --scope both --project "<project_root>" --category "<Category>" \
-     --title "<Short Title>" --rule "<Root cause and fix>"
-   ```
-3. Refresh the Knowledge Graph if files/exports changed:
-   ```bash
-   python3 ~/.gemini/config/skills/knowledge-graph/scripts/build_kg.py "<project_root>"
-   ```
+1. `git diff --stat` then `git diff` (or `git diff main...HEAD` for a branch).
+2. Security: `python3 $SKILLS/security-guard/scripts/security_scan.py --path . --changed`
+3. Blast radius: for every changed file with a changed signature, read `imported_by`
+   in `.agent/knowledge-graph.json` (or `--target <file>` on the scan above) and check those callers.
+4. Lessons: `python3 $SKILLS/self-improve/scripts/log_lesson.py --list --top 20 --project .`
+   and make sure none of them is broken again.
+
+## 2. Review checklist
+
+Delegate this to a cheaper subagent when one is available (Claude Code subagent with
+`model: haiku`, Antigravity `invoke_subagent` with `Model: "flash"`, Codex `gpt-*-mini`),
+giving it the diff and the lists from step 1. Otherwise go through it yourself.
+
+- **Correctness**: null/empty input, off-by-one, error paths, async errors awaited,
+  resources closed, cleanup on unmount/delete.
+- **Contracts**: every caller in the blast radius still matches the new signature and return type.
+- **Security & privacy**: no secrets, no string-built SQL/shell/HTML, authz on new endpoints,
+  tokens in a secure store, no personal data in logs.
+- **Tests**: new behaviour has a test; changed behaviour updates its test.
+- **Simplicity**: no copy-pasted blocks, dead code or speculative options.
+- **Framework rules** that apply to this stack (e.g. React: no synchronous `setState` in
+  `useEffect`; Android: scoped storage for media writes).
+
+Report findings as `file:line: problem → fix`, most severe first.
+
+## 3. Verify and learn
+
+1. Run the tests: `python3 $SKILLS/test-runner/scripts/run_tests.py .` (plus lint/typecheck if the project has them).
+2. Log any new recurring mistake with `self-improve` (`--scope both`).
+3. If files were added, moved or renamed, refresh the map:
+   `python3 $SKILLS/knowledge-graph/scripts/build_kg.py .`

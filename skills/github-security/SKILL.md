@@ -1,26 +1,51 @@
 ---
 name: github-security
 description: >-
-  Audit repositories and CI/CD workflows for GitHub security: secret scanning,
-  .gitignore hygiene (keystores, .env, build artifacts), dependency audits,
-  least-privilege tokens, signed releases, and safe PR/branch practices.
+  Keep a GitHub repository and its CI safe. Use before making a repo public, before
+  every push or release, when adding or editing GitHub Actions workflows, and when
+  the user asks about secrets, tokens, .gitignore, signing or Dependabot. Covers
+  secret scanning and pre-commit hooks, .gitignore hygiene, workflow hardening,
+  least-privilege tokens and signed releases.
 ---
 
 # GitHub Security & Release Hygiene
 
-## 1. Pre-Commit & Pre-Push Checks
-Run these checks before every commit or push:
-1. **Secret & Credential Scan**:
-   - Verify `.gitignore` excludes `.env*`, `*.keystore`, `*.jks`, `*.p12`, `*.pem`, `keystore.properties`, and `build/` artifacts.
-   - Check `git diff --cached` for API keys (`AIza`, `ghp_`, `gho_`, `sk-`, `ya29.`), tokens, or private paths.
-2. **Dependency Audit**:
-   - Node/JS: `npm audit --omit=dev`
-   - Python: check pinned versions and avoid unverified scripts.
-3. **Signed Releases**:
-   - Store signing keystores outside the repository (never commit them).
-   - Publish binaries via GitHub Releases (`gh release create`) with clear release notes and version tags rather than committing large `.apk`/`.aab` files to git history.
+`$SKILLS` = the folder these skills are installed in.
 
-## 2. Repository & Token Hardening
-- Use fine-grained PATs or short-lived OAuth tokens scoped strictly to the needed repository.
-- Enable **Secret Scanning**, **Push Protection**, and **Dependabot Alerts** in GitHub Repository → **Settings → Code security**.
-- Never expose internal hostnames, private keys, or user tokens in client-side bundles or public promo repos.
+## 1. Before every commit and push
+
+1. **Install the hook once per repo**: `python3 <sentinel-skills>/scripts/init_project.py . --hook`
+   (runs `security_scan.py --staged` and blocks CRITICAL/HIGH findings).
+2. **Check `.gitignore`** covers `.env*` (except `.env.example`), `*.keystore`, `*.jks`, `*.p12`,
+   `*.pem`, `*.key`, `keystore.properties`, `google-services.json` if it holds private
+   keys, `build/`, `dist/` and local databases.
+3. **Look at what is staged**: `git diff --cached`. No tokens, no private paths like
+   `/Users/<name>/`, no personal emails. Commit with the GitHub no-reply address for public
+   repos (`git config user.email <id>+<user>@users.noreply.github.com`).
+4. **If a secret was ever committed**: revoke/rotate it first, then clean history
+   (`git filter-repo`); deleting the line is not enough.
+
+## 2. Workflows (`.github/workflows/*.yml`)
+
+`security_scan.py` checks these automatically (`GHA-*` rules):
+
+- Never put `${{ github.event.issue.title }}`, PR titles/bodies, commit messages or
+  `github.head_ref` straight into `run:`; pass them through `env:` and quote them.
+- `pull_request_target` must never check out or run the PR's code.
+- Set `permissions:` to the least needed (`contents: read` by default), never `write-all`.
+- Pin third-party actions to a release tag or commit SHA, not `@main`.
+- Add code scanning with the Sentinel action (`uses: amanawsm/sentinel-skills@v2`) and upload SARIF.
+
+## 3. Repository settings
+
+- Turn on **Secret scanning**, **Push protection**, **Dependabot alerts** and security
+  updates (Settings → Code security).
+- Protect `main`: require PR reviews and passing checks; block force pushes.
+- Use fine-grained PATs scoped to one repo with an expiry; prefer `GITHUB_TOKEN` or OIDC in CI.
+
+## 4. Releases
+
+- Keep signing keys outside the repo (CI secrets or a keystore on the build machine).
+- Publish binaries with `gh release create vX.Y.Z --notes-file CHANGELOG.md <files>`, not by
+  committing `.apk`/`.aab`/`.ipa` files. Publish checksums (`shasum -a 256`) with them.
+- Run `security_scan.py --audit --licenses` before tagging.
