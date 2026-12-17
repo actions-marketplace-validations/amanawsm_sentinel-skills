@@ -2,6 +2,9 @@
 
 ## 2.0.3 (2026-12-17)
 
+### Added
+- Demo GIF in the README (real pre-commit hook output) and a social preview image (`assets/social-preview.png`).
+
 ### Fixed
 - `init_project.py --hook` could point the pre-commit hook at an outdated 1.x install, which fails on
   `--staged`/`--fail-on`. It now skips installs whose scanner version differs, warns, and uses the current copy.

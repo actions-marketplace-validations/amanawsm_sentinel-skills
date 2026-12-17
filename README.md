@@ -15,6 +15,10 @@
 [![Works with](https://img.shields.io/badge/Works%20with-Claude%20Code%20%7C%20Antigravity%20%7C%20Codex%20%7C%20OpenCode%20%7C%20Cursor-7C3AED.svg)](#-cross-agent-setup)
 [![Version](https://img.shields.io/badge/version-2.0.3-64748B.svg)](CHANGELOG.md)
 
+<img src="assets/demo.gif" alt="Demo: the pre-commit hook blocks a commit with a hardcoded OpenAI key and an f-string SQL query; the agent fixes both and the commit passes" width="760"/>
+
+<sub>Real output from the pre-commit hook on a demo project: blocked, fixed, committed.</sub>
+
 [Quick install](#-quick-install) · [Skill catalog](#-skill-catalog) · [Security scanner](#-the-security-scanner) · [How it works](#-how-it-works) · [CI](#-ci-github-action-and-pre-commit) · [Cross-agent setup](#-cross-agent-setup)
 
 </div>
