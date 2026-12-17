@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.2 (2026-12-17)
+
+### Changed
+- Shorter Action description (GitHub Marketplace allows at most 125 characters).
+
 ## 2.0.1 (2026-12-17)
 
 ### Changed
