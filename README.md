@@ -145,28 +145,30 @@ Useful flags: `--staged` / `--changed` (only what you're committing), `--format 
 ## 🔄 How it works
 
 ```mermaid
-flowchart TD
-    A([🎯 New task]) --> B
-
-    subgraph before ["Before coding"]
-        B["🧠 Read KNOWLEDGE_GRAPH.md + top lessons"] --> C["🏛️ plan-council: 3 critic lenses"]
-        C --> D["🛡️ security-guard: scan + blast radius"]
+flowchart LR
+    subgraph before ["1 · Before coding"]
+        direction TB
+        A(["🎯 New task"]) --> B["🧠 Read the map<br/>+ top lessons"]
+        B --> C["🏛️ plan-council"]
+        C --> D["🛡️ security-guard<br/>scan + blast radius"]
     end
 
-    subgraph during ["While coding"]
-        E["✍️ Implement (quota-saver routing)"] --> F{"🧪 test-runner"}
+    subgraph during ["2 · While coding"]
+        direction TB
+        E["✍️ Implement<br/>quota-saver routing"] --> F{"🧪 test-runner"}
         F -->|fail| E
     end
 
-    subgraph after ["Before commit"]
-        G["🔍 code-reviewer: scan --changed"] --> H["📈 log_lesson.py: dedupe + reinforce"]
-        H --> I["🔁 build_kg.py: refresh the map"]
+    subgraph after ["3 · Before commit"]
+        direction TB
+        G["🔍 code-reviewer"] --> H["📈 log_lesson.py"]
+        H --> I["🔁 build_kg.py"]
+        I --> J(["✅ Commit<br/>hook scans staged files"])
     end
 
     D --> E
     F -->|pass| G
-    I --> J([✅ Commit: hook scans staged files])
-    H -. "shared memory for every agent" .-> B
+    H -. "shared memory<br/>for every agent" .-> B
 ```
 
 Lessons live in `~/.sentinel/lessons.md` (global) and `<project>/.agent/lessons.md`, outside the installed skills, so reinstalls never wipe them and Claude Code, Codex, Antigravity and OpenCode all read the same memory. Example:
