@@ -1,33 +1,59 @@
 ---
 name: self-improve
 description: >-
-  Continuous self-improvement skill for any model (free, small, or frontier) and
-  any agent (Antigravity, Claude, ChatGPT, OpenRouter, or terminal). Reads past
-  mistakes from ~/.gemini/config/skills/self-improve/references/lessons.md and
-  .agent/lessons.md before working, and logs new root-cause fixes so errors are
-  never repeated.
+  Cross-agent memory of past mistakes. Use before any non-trivial task (read the
+  top lessons), and right after fixing a bug, build error, failed command or a
+  user correction ("no, do it like this", "why did you…", "remember…") to log the
+  root cause and fix. Lessons are deduplicated, reinforced when they help again,
+  and stale ones are archived, so every agent and model gets smarter over time.
 ---
 
-# Continuous Self-Improvement (Cross-Agent Memory)
+# Continuous Self-Improvement
 
-## 1. Before Starting Any Non-Trivial Task
-1. Read `~/.gemini/config/skills/self-improve/references/lessons.md` (global cross-project rules).
-2. Read `<workspace>/.agent/lessons.md` (project-specific rules).
-3. Apply those constraints up front so even a lightweight/free model avoids known traps.
+`$SKILLS` = the folder these skills are installed in. Lessons are stored outside it so
+they survive reinstalls and are shared by every agent:
 
-## 2. Whenever You Hit & Fix a Bug, Build Error, or User Correction
-Immediately record a concise, actionable rule (`Problem -> Root Cause -> Fix`) so future sessions never repeat it:
+- **Global** (all projects, all agents): `~/.sentinel/lessons.md` (`$SENTINEL_HOME` to move it)
+- **Project**: `<project>/.agent/lessons.md`
+
+## 1. Before a task: read what you already learned
 
 ```bash
-python3 ~/.gemini/config/skills/self-improve/scripts/log_lesson.py \
-  --scope both \
-  --project "<project_root>" \
-  --category "Android|React|DB|UI|Build" \
-  --title "Short unique title" \
-  --rule "Exact root cause and verified fix."
+python3 $SKILLS/self-improve/scripts/log_lesson.py --list --top 20 --project .
+python3 $SKILLS/self-improve/scripts/log_lesson.py --search gradle      # topic lookup
 ```
 
-## 3. Rules for High-Signal Lessons
-- Keep each lesson to **1–2 sentences** with exact file/symbol/flag names.
-- Never log vague advice ("be careful"); log concrete checks ("Add `-dontwarn com.gemalto.jp2.**` in `proguard-rules.pro` when building R8 with `pdfbox-android`").
-- Use `--scope global` for platform-wide rules (Gradle, React Compiler, ADB) and `--scope project` for repo-specific rules.
+Apply the relevant lessons up front. If one prevents a mistake, reinforce it:
+
+```bash
+python3 $SKILLS/self-improve/scripts/log_lesson.py --touch "pdfbox JP2" --scope both --project .
+```
+
+## 2. After a fix or a correction: log it at once
+
+```bash
+python3 $SKILLS/self-improve/scripts/log_lesson.py --scope both --project . \
+  --category "Android/R8" \
+  --title "pdfbox-android missing JP2 classes in release" \
+  --rule "Add -dontwarn com.gemalto.jp2.** to android/app/proguard-rules.pro when minifyEnabled is true."
+```
+
+- `--scope project` for repo-specific facts, `global` for tool/platform rules, `both` when unsure.
+- A near-duplicate title or rule is not added twice: the existing lesson is reinforced
+  (`seen N×`). Add `--replace` to update its rule with a better fix.
+
+## 3. What makes a good lesson
+
+- One or two sentences: **problem → root cause → verified fix**.
+- Exact names: file, flag, command, version, error text.
+- Never vague advice ("be careful with Gradle"). Never secrets, tokens or personal data.
+
+## 4. Housekeeping (monthly, or when the list gets long)
+
+```bash
+python3 $SKILLS/self-improve/scripts/log_lesson.py --prune --max-age-days 180 --min-seen 2 --dry-run
+python3 $SKILLS/self-improve/scripts/log_lesson.py --prune --max-age-days 180 --min-seen 2
+```
+
+Pruned lessons move to `lessons-archive.md` next to the store; nothing is deleted.
+`--import FILE` merges another lessons file (see `references/example-lessons.md`).
