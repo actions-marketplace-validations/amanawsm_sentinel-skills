@@ -1,23 +1,56 @@
 # Contributing to Sentinel Skills
 
-Thank you for helping grow **Sentinel Skills**! Every new skill, language security rule, or parser improvement helps developers across Antigravity, Claude Code, ChatGPT, Codex, OpenCode, and Cursor.
+Thanks for helping. New skills, scanner rules and language parsers all make every
+agent that uses this repo a little safer and smarter.
 
-## How to Add a New Skill
+## Setup
 
-1. Create a folder under `skills/<skill-name>/` (lowercase, hyphenated).
-2. Add `SKILL.md` with valid YAML frontmatter:
+```bash
+git clone https://github.com/amanawsm/sentinel-skills.git
+cd sentinel-skills
+git config core.hooksPath .githooks     # secret + personal-data scan before each commit
+./install.sh claude --link              # optional: test your changes live in an agent
+```
+
+Everything runs on the Python 3.9+ standard library. No `pip install` needed.
+
+## Before you open a pull request
+
+```bash
+python3 -m unittest discover -s tests -t tests       # all tests
+python3 scripts/validate_skills.py                   # frontmatter, skills.json, README
+python3 skills/security-guard/scripts/security_scan.py --path .
+```
+
+## Add a scanner rule
+
+1. Add an `R(...)` line to `RULES` in `skills/security-guard/scripts/security_scan.py`:
+   unique ID (`LANG-WHAT`), severity, languages, regex, and a message that says **how to fix it**.
+2. Add a test in `tests/test_security_scan.py` that the rule fires on bad code **and** stays
+   quiet on the safe version. False positives cost trust; most rules need a negative test.
+3. Regenerate the table in `skills/security-guard/RULES.md` (`--list-rules`).
+
+Severity guide: `CRITICAL` = exploitable as written (leaked key, TLS off), `HIGH` = likely
+injection/RCE/XSS, `MEDIUM` = risky pattern to review, `LOW` = hygiene.
+
+## Add a skill
+
+1. Create `skills/<skill-name>/SKILL.md` (lowercase, hyphenated) with frontmatter:
    ```markdown
    ---
    name: your-skill-name
    description: >-
-     Clear third-person description of what the skill does and when an agent should activate it.
+     What it does in one or two sentences. Use when <the situations and phrases
+     that should trigger it>.
    ---
    ```
-3. Keep scripts zero-dependency (Python 3 stdlib or POSIX shell) whenever possible so they run in any sandbox or terminal.
-4. Register your skill in `skills.json` and add a row to `README.md`.
-5. Test your scripts and run `security_scan.py` before opening a Pull Request.
+   The description is how agents decide to load the skill: say **when** to use it.
+2. Refer to scripts as `$SKILLS/<skill-name>/scripts/...` so it works in every agent.
+3. Add it to `skills.json` and add a row to the README catalog (and bump the Skills badge).
+4. Add tests for any script.
 
-## Ideas for Contributions
-- **New Language Parsers** in `skills/knowledge-graph/scripts/build_kg.py` (Rust, Ruby, PHP, Swift, C++).
-- **New Security Rules** in `skills/security-guard/scripts/security_scan.py`.
-- **New Cross-Agent Skills** (e.g., `api-contract-tester`, `docker-hardening`, `db-migration-guard`, `ui-accessibility`).
+## Ideas
+
+- Language parsers for `build_kg.py`: C/C++, Scala, Elixir, Dart imports.
+- Rules: Kubernetes manifests, Helm, Ansible, Next.js/Express middleware, Django settings.
+- Skills: `api-contract-tester`, `db-migration-guard`, `ui-accessibility`, `docker-hardening`.

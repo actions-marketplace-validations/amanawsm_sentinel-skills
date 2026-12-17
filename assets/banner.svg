@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-labelledby="t d">
+  <title id="t">Sentinel Skills</title>
+  <desc id="d">Security-first, self-improving skills for AI coding agents: scan, map, test, learn.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1220"/>
+      <stop offset="0.55" stop-color="#111C33"/>
+      <stop offset="1" stop-color="#1B1240"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#60A5FA"/>
+      <stop offset="1" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" x2="1">
+      <stop offset="0" stop-color="#38BDF8"/>
+      <stop offset="1" stop-color="#A78BFA"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#3B82F6" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#3B82F6" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#FFFFFF" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="420" rx="28" fill="url(#bg)"/>
+  <rect width="1280" height="420" rx="28" fill="url(#grid)"/>
+
+  <!-- graph network, right side -->
+  <g stroke="#93C5FD" stroke-opacity="0.22" stroke-width="1.5">
+    <line x1="1010" y1="80" x2="1120" y2="150"/><line x1="1120" y1="150" x2="1200" y2="90"/>
+    <line x1="1120" y1="150" x2="1090" y2="260"/><line x1="1090" y1="260" x2="1200" y2="320"/>
+    <line x1="1090" y1="260" x2="980" y2="330"/><line x1="1010" y1="80" x2="960" y2="190"/>
+    <line x1="960" y1="190" x2="1090" y2="260"/><line x1="1200" y1="90" x2="1235" y2="200"/>
+    <line x1="1235" y1="200" x2="1200" y2="320"/>
+  </g>
+  <g fill="#93C5FD" fill-opacity="0.55">
+    <circle cx="1010" cy="80" r="5"/><circle cx="1200" cy="90" r="4"/><circle cx="960" cy="190" r="4"/>
+    <circle cx="1235" cy="200" r="4"/><circle cx="1200" cy="320" r="5"/><circle cx="980" cy="330" r="4"/>
+  </g>
+  <circle cx="1120" cy="150" r="8" fill="#A78BFA"/>
+  <circle cx="1090" cy="260" r="10" fill="#38BDF8"/>
+
+  <!-- shield -->
+  <circle cx="190" cy="210" r="150" fill="url(#glow)"/>
+  <path d="M190 78 L292 116 V204 C292 270 250 318 190 344 C130 318 88 270 88 204 V116 Z"
+        fill="url(#shield)"/>
+  <path d="M190 100 L272 131 V204 C272 258 238 298 190 320 C142 298 108 258 108 204 V131 Z"
+        fill="#0B1220" fill-opacity="0.35"/>
+  <path d="M150 210 L180 240 L236 178" fill="none" stroke="#FFFFFF" stroke-width="16"
+        stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- text -->
+  <text x="350" y="160" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif"
+        font-size="78" font-weight="800" fill="#FFFFFF" letter-spacing="-1.5">Sentinel Skills</text>
+  <text x="352" y="212" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif"
+        font-size="27" font-weight="500" fill="#CBD5E1">Security-first, self-improving skills for AI coding agents</text>
+  <rect x="352" y="232" width="196" height="5" rx="2.5" fill="url(#accent)"/>
+
+  <!-- pills -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="21" font-weight="700">
+    <rect x="352" y="266" width="132" height="44" rx="22" fill="#EF4444" fill-opacity="0.16" stroke="#F87171" stroke-opacity="0.6"/>
+    <text x="418" y="295" text-anchor="middle" fill="#FCA5A5">🛡 Scan</text>
+    <rect x="498" y="266" width="126" height="44" rx="22" fill="#3B82F6" fill-opacity="0.16" stroke="#60A5FA" stroke-opacity="0.6"/>
+    <text x="561" y="295" text-anchor="middle" fill="#93C5FD">🧠 Map</text>
+    <rect x="638" y="266" width="126" height="44" rx="22" fill="#10B981" fill-opacity="0.16" stroke="#34D399" stroke-opacity="0.6"/>
+    <text x="701" y="295" text-anchor="middle" fill="#6EE7B7">🧪 Test</text>
+    <rect x="778" y="266" width="140" height="44" rx="22" fill="#A855F7" fill-opacity="0.16" stroke="#C084FC" stroke-opacity="0.6"/>
+    <text x="848" y="295" text-anchor="middle" fill="#D8B4FE">📈 Learn</text>
+  </g>
+
+  <text x="352" y="358" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" fill="#64748B">Claude Code · Antigravity · Codex · OpenCode · Cursor</text>
+</svg>
