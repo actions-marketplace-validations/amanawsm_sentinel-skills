@@ -1,6 +1,6 @@
 name: "Sentinel Skills Security Scan"
 description: "Zero-dependency SAST and secret scan for 12 languages plus Docker, Terraform and GitHub Actions, with SARIF output."
-author: "amanawsm"
+author: "AMAKSH"
 branding:
   icon: "shield"
   color: "blue"

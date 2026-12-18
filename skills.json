@@ -2,7 +2,7 @@
   "name": "sentinel-skills",
   "version": "2.0.3",
   "description": "Security-first, self-improving AI agent skills for Antigravity, Claude Code, Codex and OpenCode.",
-  "repository": "https://github.com/amanawsm/sentinel-skills",
+  "repository": "https://github.com/amakshofficial/sentinel-skills",
   "license": "MIT",
   "requires": "python3 >= 3.9 (stdlib only)",
   "skills": [

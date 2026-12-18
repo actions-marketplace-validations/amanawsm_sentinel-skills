@@ -6,7 +6,7 @@
 
 **Make any AI coding agent check security before it edits, know your codebase before it reads, run the tests before it says "done", and remember every mistake so it never makes it twice.**
 
-[![CI](https://github.com/amanawsm/sentinel-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/amanawsm/sentinel-skills/actions/workflows/ci.yml)
+[![CI](https://github.com/amakshofficial/sentinel-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/amakshofficial/sentinel-skills/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Skills](https://img.shields.io/badge/Skills-9-2563EB.svg)](#-skill-catalog)
 [![Security rules](https://img.shields.io/badge/Security%20rules-80%2B-DC2626.svg)](skills/security-guard/RULES.md)
@@ -49,7 +49,7 @@ AI coding agents are fast, but left alone they:
 ## 📦 Quick install
 
 ```bash
-git clone https://github.com/amanawsm/sentinel-skills.git
+git clone https://github.com/amakshofficial/sentinel-skills.git
 cd sentinel-skills
 
 ./install.sh                 # every agent: Antigravity, Claude Code, Codex, OpenCode
@@ -203,7 +203,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: amanawsm/sentinel-skills@v2
+      - uses: amakshofficial/sentinel-skills@v2
         with:
           fail-on: high          # critical | high | medium | low | none
           audit: "false"         # dependency audits
@@ -217,7 +217,7 @@ jobs:
 
 ```yaml
 repos:
-  - repo: https://github.com/amanawsm/sentinel-skills
+  - repo: https://github.com/amakshofficial/sentinel-skills
     rev: v2.0.3
     hooks:
       - id: sentinel-security-scan

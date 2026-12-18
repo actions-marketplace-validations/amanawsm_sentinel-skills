@@ -663,7 +663,7 @@ def to_sarif(findings: list[dict]) -> dict:
             "id": f["rule"],
             "name": f["rule"].replace("-", " ").title().replace(" ", ""),
             "shortDescription": {"text": r["message"] if r else f["message"]},
-            "helpUri": "https://github.com/amanawsm/sentinel-skills/blob/main/skills/security-guard/RULES.md",
+            "helpUri": "https://github.com/amakshofficial/sentinel-skills/blob/main/skills/security-guard/RULES.md",
             "defaultConfiguration": {"level": SARIF_LEVEL[sev]},
             "properties": {"security-severity": SARIF_SCORE[sev], "tags": ["security"]},
         })
@@ -683,7 +683,7 @@ def to_sarif(findings: list[dict]) -> dict:
             "tool": {"driver": {
                 "name": "sentinel-security-guard",
                 "version": VERSION,
-                "informationUri": "https://github.com/amanawsm/sentinel-skills",
+                "informationUri": "https://github.com/amakshofficial/sentinel-skills",
                 "rules": rules,
             }},
             "results": results,

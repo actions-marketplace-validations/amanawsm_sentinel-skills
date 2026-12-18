@@ -6,7 +6,7 @@ agent that uses this repo a little safer and smarter.
 ## Setup
 
 ```bash
-git clone https://github.com/amanawsm/sentinel-skills.git
+git clone https://github.com/amakshofficial/sentinel-skills.git
 cd sentinel-skills
 git config core.hooksPath .githooks     # secret + personal-data scan before each commit
 ./install.sh claude --link              # optional: test your changes live in an agent

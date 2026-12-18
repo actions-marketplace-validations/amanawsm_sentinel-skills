@@ -43,7 +43,7 @@
 - `--format sarif|json`, `--output`, `--fail-on`, `--staged`, `--changed`, file arguments,
   `--licenses` (copyleft/unknown licences), `--list-rules`, inline `sentinel-ignore` and `.sentinelignore`.
 - Dependency audits via pip-audit, govulncheck, cargo-audit and composer; unpinned requirements check.
-- GitHub Action (`uses: amanawsm/sentinel-skills@v2`) and a pre-commit hook (`.pre-commit-hooks.yaml`).
+- GitHub Action (`uses: amakshofficial/sentinel-skills@v2`) and a pre-commit hook (`.pre-commit-hooks.yaml`).
 - New skill: **test-runner** (detects 13 ecosystems, prints only what failed).
 - `log_lesson.py`: fuzzy dedupe, `seen N×` reinforcement, `--list --top`, `--search`, `--touch`,
   `--prune` to an archive, `--import`.

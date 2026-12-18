@@ -34,7 +34,7 @@ description: >-
 - `pull_request_target` must never check out or run the PR's code.
 - Set `permissions:` to the least needed (`contents: read` by default), never `write-all`.
 - Pin third-party actions to a release tag or commit SHA, not `@main`.
-- Add code scanning with the Sentinel action (`uses: amanawsm/sentinel-skills@v2`) and upload SARIF.
+- Add code scanning with the Sentinel action (`uses: amakshofficial/sentinel-skills@v2`) and upload SARIF.
 
 ## 3. Repository settings
 
